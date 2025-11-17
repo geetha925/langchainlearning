@@ -1,0 +1,350 @@
+Message Placeholders=is a spl Placeholders used inside a chatpromptTemplate 
+to dynamically insert chat history or a list of Messages at runtime
+
+In lanchain structure o/p refers to the practice of having language
+models return response in a well defined data format(json) rather 
+than free form text this makes the model o/p easier to parse and work
+with program
+-
+Why do we need structure o/p
+data extraction
+api building
+agent
+
+LLM-which can give structure o/p we can use with_structure_o/p()
+LLM-which cannot give structure o/p we can use o/p parser
+
+LLM-which can-model.invoke(dataformat)
+types-
+Typed Dict 
+pydantic
+json_schema
+
+Typed Dict--
+is a way to DEFINE a dictonary in python where you specify what keys and values 
+should exist it helps ensure that your dictonary follows a specific structure
+
+*Why use TYPEDDICT
+-It tells python what keys are required and what types of values they should 
+have 
+-it does not validate date at runtime(it just help with type hints for better coding )
+
+pydantic-
+is data validation and data parsing library for python it ensures that the data you 
+work with is correct,structure,and type-safe
+
+json- when it will use means when your project is not in one language backend python
+frontend-js
+
+**Output parsers in langchain helps to convert raw LLM responses into
+structured formats like json,csv,pydantic etc they ensures consistency,
+validation,and ease of use in application 
+used in can and cannot
+
+we discuss 4 
+string,json,structured,pydantic etc
+
+String OutputParse-
+is simplest o/p parser in langchain,it is used to parse the o/p of 
+language model (llm) and return it in plan text
+
+json format to ask llm to give in json
+that does not enforce schema
+
+structuredOutputParser
+is an o/p parser in lanchain that helps extract structured json data form
+LLM responses based on predefined field schemas
+
+it works by defining a list of field(responseSchema) that the model should return
+ensuring the o/p follows a structured format
+
+Disadv-we cannot data validation
+
+Pydantic OutputParse-structured pydantic OutputParse that uses pydantic models to 
+enforce schema validation when processing llm responses
+
+WHY USE PYDANTICOUTPUTPARSER?
+strict schema enforcement= ensures that LLM responses follows a well defined structure
+Type Safety=Automatically converts LLM output into python object
+Easy validation=use pydantic built in validation to catch incorrect or missing data
+Seamless Integration=Works well with other lanchain Components
+
+CHAINS=
+what & why=
+prompts-->llm-->output
+if complex app it will difficult soo we use CHAINs as pipeline
+linear and sequential pipelines
+
+sequential chain=
+topic-->llm-->report -->llm-->summary
+
+parallel chain=
+document-->notes & quiz-->user
+
+doc--> model1-->notes
+doc-->model2-->quiz
+notes&quiz-->model-->result
+
+conditional chain 
+feedback-->analyze(postive/negative)--->postive--->gives feedback form(thanks or etc) 
+negative--->email (we will improve etc )
+
+either any one of the path will execute
+
+Runnables=
+behind the scenc chains are running by Runnables
+user-->topic-->prompt-->llm-->response(diplay)
+pdf reader-->pdf load-->splits-->embed-->vector-->retrive-->llm-->parser
+
+
+automate llm and prompt called chains
+
+invoke()#for input taking and output giving
+batch()#for multiple input taking and output giving
+stream()#for streaming output
+
+u can connect diff workflows 
+technique used for making Components as standarized called Runnables
+
+
+Runnables two types 
+#task specific runnables 
+#Runnables primitives
+
+
+#task specific runnables - these are core lanchain Components that have been cinverted 
+into runnables so they can be used in pipelines
+Purpose:Perform task specific operators like llm calls, prompting .retrival etc
+example:
+chatOpenAI- runs an llm model 
+promptTemplate-formats prompts dynamically
+retriver-retrives relevant document
+
+#Runnables primitives
+defined-these are fundamental building blocks for structuring execution logic in ai workflows 
+Purpose:they help orchestrate execution by defining how different runnables interacts (sequential,parallel,conditional etc)
+ex=
+RunnableSequence-runs steps in order
+RunnableParallel-runs multiple steps simultaneously
+
+1,RunnableSequence
+RunnableSequence is a sequential chain of runnables in langchain that executes each step one after another passing the output of one step as the
+input to the next
+*It is useful when you need to compose multiple runnables together in a structured workflow
+
+r1(prompt runnable)--->r2(llm runnable)
+
+
+RunnableParallel-
+is a runnable primitive that allows multiple runnables to execute in parallel
+each runnable receives the same input and processes it independently producing a dictonary of output 
+
+topic= ai --->llm1-->generate tweet 
+ai--->llm2--->linkedin
+
+
+RunnablePassthrough
+is a special runnable primitive that simply returns the input as output without modifying it
+
+RunnableLambda
+RunnableLambda is a runnable primitive that allows you to apply custom python functions within an Ai pipeline
+it acts as a middleware between diff ai Components enabling preprocessing transformation api calls,filtering and post processing in lang chain workflow
+
+customer data --> llm--> sentiment but data is not clean it contains diff html,emoji etc etc so we need to preprocess --->llm-->parser 
+
+in simple by using RunnableLambda you can convert any python functions
+into runnable
+
+joke-->topic--->data (and i want total number of words)
+
+(prompt-->llm-->p arser-->(sequentialchain))====>((RunnablePassthrough(joke) and RunnableLambda(no of words)(parallel chain)))
+
+#RunnableBranch-conditional chains
+is a control flow components in langchain that allows you to conditionally route input data to different chains or runnables based on custom logic 
+
+It functions like an if/elif/else block for chains where you define a set of condition functions each assosicated with a runnable(eg.llm call,promptchain,or tool).The first matching condition is executed if no condition matches a default runnables is used(if provided)
+
+customer msg-->complaint(customer support)--> refund(database)--> general query(chatbot)
+
+email-->prompt-->llm-->RunnableBranch--->complaint or --->refund or -->general
+
+
+LECL=Most used runnable is RunnableSequence soo 
+RunnableSequence(r1,r2,r3,r4......)--->
+r1|r2|r3.......(pipe)
+
+RAG=is a technique that combines info retrival with language generation where a model retrives relevant documents from a knowledge base and then uses them as context to generate accurate and grounded responses
+Benefits- use of upto date info
+better privacy 
+no limit of doc size 
+ 
+Rag is based on document loaders,text splitters, vector database,retrievers
+only we can build Rag based applications
+
+DOCUMENT loaders= text loader,pyPdfloader,webBaseLoader,Csv loader etc
+
+document loaders are components in langchain used to load data from various sources into a standardized format(usually as Document Objects),which can then be used for chunking,embeding,retrival,and generation
+
+Document loader will load as list of documents
+Document(
+  page_content="The actual text Content",
+  metadata=("source":"filename.pdf",........)
+)
+
+Text Loader=is a simple and commonly used document loader in lanchain that reads plain text (.txt) files and converts them into lanchain document object 
+
+Use case=ideal for loading chat logs,scraped text,transcripts,code snippets,or any plain text data into a langchain pipeline
+
+limitation=works only with .txt files 
+
+
+PYPDFLoader= is a document loader in lanchain used to load content form pdf files and convert each page into a document object
+[
+  Document(page_content="text from page 1", metadata={"page":0,"source":"file.pdf"}),
+  Document(page_content="text from page 2", metadata={"page":1,"source":"file.pdf"}),
+  ............
+
+]
+
+limitations:
+It uses the PYPDF library under the hood -not great with scanned PDFs or complex layouts
+
+use case                            Recommended Loader
+simple doc pdf                      pyPdfloader
+pdfs with tables                    PDFPlumberLoader
+scanned/image PDFS                  unstructuredPdfLoader/AmazonTextractorPDf loader
+need layouts and image data         pymupdf loader
+want best structure extraction      unstructuredPdfLoader
+
+DirectoryLoader=
+is a document loader that lets you load multiple docs from a directory (folder)
+of files
+
+
+Glob pattern                                 what it loads 
+"**/*.txt"             all text files in all subfolders
+"*.pdf"                all pdf files inthe root directory
+"data/*.csv"           all csv files in the data/ folder
+"**/*"                 all files(any type,all folder)
+**= recursive search through subfolders
+
+
+load vs lazy load=
+load()
+Eager loading (loads everything at once)
+Return A list of document obj 
+loads all documents immediately into memory 
+best when:
+The number of documents is small 
+you want everything loaded upfront 
+
+lazy_load()
+lazy loading (loads on demand)
+Retruns:A generator of document obj 
+documents are not all loaded at once they're fetched on at a time as needed 
+Best when :
+your dealing with large documents or lots of files 
+you want to stream processing (eg:chunking,embeding) without using lots of memory
+
+webBaseLoader=
+is a document loader in langchain used to load and extract text content from webpage(urls)
+it uses Beautifulsoap under the hood to parse html and extract visible text 
+
+When to use:
+for blogs,news articles,or public websites where the content is primarily text-based and static
+limitations:doesn't handle js heavy pages well(use seleniumUrlloader for that )
+loads only static content(whats in the html not what loads after the page renders)
+
+CSV Loader is a document loader used to load csv files into LangChain document objects -one per row by default
+
+
+TextSplitting=
+is the process of breaking large chunks of txt (like articles,pdfs,html pages or books) into smaller manageable pieces(chunks) that an llm can handle effectively
+
+
+Overcoming model limitations:many embeding models and language models 
+have maximum input size constraints splitting allows us to process documents that would otherwise exceed these limit 
+Downstream Tasks=text splitting improves nearly every llm powered task 
+
+Task                                   why splitting helps
+embeding                         short chunks yield more accurate vectors
+semantic search             search results points to focused info not noise
+summarization               prevent hallucination and topic drift
+
+optimizing computational resources:working with smaller chunks of text cAN be more memory-efficient and allow for better parallelization of processing task 
+
+
+text splitters==>length based,text structure based, document structure based,semantic meaning based 
+
+
+length based text splitting -fast technique
+chunk-size (Character or tokens) like 100 Character one chunk repeate
+
+u can use chunkviz
+
+limitation-it will not consider lingistic structure,no grammar,no semantic 
+
+chunk overlap
+
+Text-structured Based 
+it follows some structure \n\n para \n line - words ''Character like this 
+
+my name is geetha (14) chunk size 25 
+iam 20 yrs old(12)
+
+i live in hyd
+how about you ----->
+
+my name is geetha                        i live in hyd
+iam 20 yrs old                           how about you---------->
+
+my name is geetha   iam 20 yr old      i live in hyd   how about you 
+
+Vector Storage=
+problems- gen embeding vectors,Storage,semantic search (cosine similarity)
+
+A vector store is a system designed to store and retrieve data represented as numerical vector
+key features=
+Storage= ensure tht vectors and their assosicated metadata are retained whether in memory for quick lookups or on-disk for durability and large scale use 
+similarity search=Helps retrieve the vectors most similar to a query vector
+Indexing=provide a data structure or method that enables fast similarity searches on high dimensional vectors(ex-approximate nearest neighbor lookups)
+CRUD operations=manage the lifecycle of data-adding new vector,reading them ,updating,removing 
+
+use Cases=
+semantic search 
+Rag,Recommender systems 
+image/multimedia search 
+
+Vector Store vs vector db 
+vector store -storage + retrival
+vector db- vector store + distribution+backup +Acid properties + Authentication etc 
+
+VECTOR STORES IN LangChain
+supported stores=langchain integrates with multiple vector stores (pipecone,chroma etc) giving you flexiability in scale,features and deployment
+Common Interface=A uniform vector store API lets you swap out one backend(Pinecone) for another(chroma) with minial code change
+Metadata Handling=Most vector stores in lanchain allows you to attach metada to each document enables filter based retrival
+
+from_documents(....) or from_text(....)
+add_documents(....) or add_texts(....)
+similarity_search(query,k=..) meta data based filtering
+
+chroma vector store 
+is lightweight,open source vector database that especially frndly for local dev and small -to medium scale production needs
+
+RAG=
+llm stores inform of parameters
+called as parametric knowledge more parameters more powerful llm 
+
+in context Learning giving what is what like example then it will Automatically learn from examples 
+
+Rag-info retrival + text generation
+indexing,retrival,augmentation,generation
+
+Tools=What is Tools?A tool is just a python functions (or api) that is packaged in a way the llm can understand
+
+llm great at reasoning and language generator
+tools-built in and custom tools
+
+How Tools fits into the agent ecosystem 
+An Ai agent is an llm powered sys that can autonomously think decide and take actions using external tools or apis to achieve a goal 
+llm + tools = agent 
